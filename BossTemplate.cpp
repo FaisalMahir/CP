@@ -360,7 +360,6 @@ int main(){
 
 
     // Coordinate Compression
-    vll v;
     sort(v.begin(), v.end());
     v.erase(unique(v.begin(), v.end()), v.end());
     auto compress = [&](ll val) -> ll {
