@@ -363,7 +363,7 @@ int main(){
     sort(v.begin(), v.end());
     v.erase(unique(v.begin(), v.end()), v.end());
     auto compress = [&](ll val) -> ll {
-        return lower_bound(v.begin(), v.end(), val) - v.begin() + 1;
+        return lower_bound(v.begin(), v.end(), val) - v.begin();
     };
 
 
