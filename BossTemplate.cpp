@@ -251,6 +251,52 @@ void unite(ll a, ll b){
 }
 
 
+// FFT Implementation
+using cd = complex<double>;
+void fft(vector<cd> & a, bool invert) {
+    ll n = a.size();
+    for (ll i = 1, j = 0; i < n; i++) {
+        ll bit = n >> 1;
+        for (; j & bit; bit >>= 1) j ^= bit;
+        j ^= bit;
+        if (i < j) swap(a[i], a[j]);
+    }
+    vector<cd> rt(n / 2);
+    for (ll i = 0; i < n / 2; i++) {
+        long double ang = 2 * acosl(-1) * i / n * (invert ? -1 : 1);
+        rt[i] = cd(cosl(ang), sinl(ang));
+    }
+    for (ll len = 2; len <= n; len <<= 1) {
+        ll step = n / len;
+        for (ll i = 0; i < n; i += len)
+            for (ll j = 0; j < len / 2; j++) {
+                cd u = a[i+j], v = a[i+j+len/2] * rt[j * step];
+                a[i+j] = u + v;
+                a[i+j+len/2] = u - v;
+            }
+    }
+    if (invert) for (cd & x : a) x /= n;
+}
+vll multiply(const vll& a, const vll& b) {
+    if (a.empty() || b.empty()) return {};
+    vector<cd> fa(a.begin(), a.end()), fb(b.begin(), b.end());
+    ll n = 1;
+    while (n < (ll)(a.size() + b.size())) n <<= 1;
+    fa.resize(n);
+    fb.resize(n);
+
+    fft(fa, false);
+    fft(fb, false);
+    for (ll i = 0; i < n; i++) fa[i] *= fb[i];        
+    fft(fa, true);
+
+    vll result(n);
+    for (ll i = 0; i < n; i++) result[i] = llround(fa[i].real());
+    result.resize(a.size() + b.size() - 1);            
+    return result;
+}
+
+
 
 // Using Big Int
 __int128 read128() {
