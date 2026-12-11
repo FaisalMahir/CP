@@ -297,6 +297,50 @@ vll multiply(const vll& a, const vll& b) {
 }
 
 
+// NTT Implementation
+const ll MOD = 998244353;
+ll power(ll b, ll e) {
+    ll r = 1; b %= MOD;
+    for (; e; e >>= 1, b = b * b % MOD) if (e & 1) r = r * b % MOD;
+    return r;
+}
+void ntt(vector<ll>& a, bool invert) {
+    int n = a.size();
+    for (int i = 1, j = 0; i < n; i++) {
+        int bit = n >> 1;
+        for (; j & bit; bit >>= 1) j ^= bit;
+        j ^= bit;
+        if (i < j) swap(a[i], a[j]);
+    }
+    for (int len = 2; len <= n; len <<= 1) {
+        ll w = power(3, (MOD - 1) / len);
+        if (invert) w = power(w, MOD - 2);
+        for (int i = 0; i < n; i += len) {
+            ll wn = 1;
+            for (int j = 0; j < len / 2; j++) {
+                ll u = a[i + j], v = a[i + j + len / 2] * wn % MOD;
+                a[i + j] = (u + v) % MOD;
+                a[i + j + len / 2] = (u - v + MOD) % MOD;
+                wn = wn * w % MOD;
+            }
+        }
+    }
+    if (invert) {
+        ll ninv = power(n, MOD - 2);
+        for (ll& x : a) x = x * ninv % MOD;
+    }
+}
+vector<ll> multiply(vector<ll> a, vector<ll> b) {
+    int need = a.size() + b.size() - 1, n = 1;
+    while (n < need) n <<= 1;
+    a.resize(n); b.resize(n);
+    ntt(a, false); ntt(b, false);
+    for (int i = 0; i < n; i++) a[i] = a[i] * b[i] % MOD;
+    ntt(a, true);
+    a.resize(need);
+    return a;
+}
+
 
 // Using Big Int
 __int128 read128() {
