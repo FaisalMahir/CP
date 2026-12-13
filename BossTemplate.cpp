@@ -51,10 +51,24 @@ typedef struct {
 } node;
 vector<node> seg;
 vector<node> a;
+vll lazy;
 node combine(node a, node b){
     return {a.val+b.val};
 }
+void apply(ll v, ll l, ll r, ll x) {
+    seg[v].val += x * (r - l + 1);
+    lazy[v] += x;
+}
+void push(ll v, ll l, ll r) {
+    if(lazy[v] != 0 && l != r) {
+        ll mid = (l+r)/2;
+        apply(v*2, l, mid, lazy[v]);
+        apply(v*2+1, mid+1, r, lazy[v]);
+    }
+    lazy[v] = 0;
+}
 void build(ll v, ll l, ll r) {
+    lazy[v] = 0;
     if(l==r) seg[v] = a[l];
     else{
         ll mid = (l+r)/2;
@@ -66,6 +80,7 @@ void build(ll v, ll l, ll r) {
 node sum(ll v, ll l, ll r, ll L, ll R) {
     if(L>R) return {0};
     if(L==l && R==r) return seg[v];
+    push(v, l, r);
     ll mid = (l+r)/2;
     return combine(sum(v*2, l, mid, L, min(R,mid)), sum(v*2+1, mid+1, r, max(L,mid+1), R));
 }
@@ -78,6 +93,25 @@ void update(ll v, ll l, ll r, ll pos, ll new_val) {
         seg[v] = combine(seg[v*2], seg[v*2+1]);
     }
 }
+void RangeUpdate(ll v, ll l, ll r, ll L, ll R, ll x) {
+    if(L>R) return;
+    if(L==l && R==r) {
+        apply(v, l, r, x);
+        return;
+    }
+    push(v, l, r);
+    ll mid = (l+r)/2;
+    RangeUpdate(v*2, l, mid, L, min(R,mid), x);
+    RangeUpdate(v*2+1, mid+1, r, max(L,mid+1), R, x);
+    seg[v] = combine(seg[v*2], seg[v*2+1]);
+}
+
+// Usages:
+// seg.resize(4*n);
+// lazy.assign(4*n, 0);
+// build(1, 0, n-1);
+// RangeUpdate(1, 0, n-1, L, R, x);       
+// ll ans = sum(1, 0, n-1, L, R).val;
 
 
 // Permutation Generation
