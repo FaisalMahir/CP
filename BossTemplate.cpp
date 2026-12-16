@@ -180,6 +180,28 @@ vector<ll> dijkstra(int src, vector<int>& parent) {
 }
 
 
+// Topological sorting
+vll topoSort(ll n, vector<vll>& adj) {
+    vll indeg(n+1, 0), topo;
+    queue<ll> q;
+    for(ll u=1; u<=n; u++){
+        for(ll v : adj[u]) indeg[v]++;
+    }
+    for(ll i=1; i<=n; i++) if(indeg[i]==0) q.push(i);
+    while(!q.empty()){
+        ll u=q.front();
+        q.pop();
+        topo.push_back(u);
+        for(ll v : adj[u]){
+            indeg[v]--;
+            if(indeg[v]==0) q.push(v);
+        }
+    }
+    if((ll)topo.size()!=n) return {}; // Cycle exists
+    return topo;
+}
+
+
 // Fenwick tree for sum with 1-indexing
 vll fenwick;
 ll fenwicksum(ll k) {
